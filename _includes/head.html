@@ -46,8 +46,8 @@
 
   {% assign page_image = '' %}
   {% capture page_image %}
-      {% if page.cover %}
-          {{ page.cover | prepend: site.baseurl | prepend: site.url }}
+      {% if page.banner_img or page.cover %}
+          {{ page.banner_img | default: page.cover | absolute_url }}
       {% else %}
           {{ site.cover | prepend: site.baseurl | prepend: site.url }}
       {% endif %}
@@ -95,8 +95,8 @@
     <link rel="next" href="{{ paginator.next_page_path | prepend: site.baseurl | prepend: site.url }}">
   {% endif %}
 
-  <link rel="stylesheet" href="{{ "/assets/css/main.css" | prepend: site.baseurl | prepend: site.url }}">
-  <link rel="stylesheet" href="{{ "/assets/css/theme.css" | prepend: site.baseurl | prepend: site.url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/theme.css' | relative_url }}">
 
   <!-- Favicon setup -->
   <link rel="icon" type="image/png" href="/assets/icons/favicon.ico/favicon-96x96.png" sizes="96x96">
@@ -105,32 +105,20 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/favicon.ico/apple-touch-icon.png">
   <link rel="manifest" href="/assets/icons/favicon.ico/site.webmanifest">
 
-  <!-- Theme initialization script -->
   <script>
-    (function() {
-      // Check if localStorage is available
-      function isLocalStorageAvailable() {
-        try {
-          localStorage.setItem('test', 'test');
-          localStorage.removeItem('test');
-          return true;
-        } catch(e) {
-          return false;
-        }
-      }
-      
-      // Initialize theme on page load
-      document.addEventListener('DOMContentLoaded', function() {
-        if (isLocalStorageAvailable()) {
-          const savedTheme = localStorage.getItem('theme');
-          if (savedTheme) {
-            document.documentElement.classList.remove('light-mode', 'dark-mode');
-            document.body.classList.remove('light-mode', 'dark-mode');
-            document.documentElement.classList.add(savedTheme + '-mode');
-            document.body.classList.add(savedTheme + '-mode');
-          }
-        }
-      });
+    /* Set the theme before paint, including when browser storage is unavailable. */
+    (function () {
+      var theme = 'dark';
+      try { if (localStorage.getItem('theme') === 'light') theme = 'light'; } catch (e) {}
+      document.documentElement.classList.add(theme + '-mode');
+      document.documentElement.style.colorScheme = theme;
     })();
   </script>
+  <script defer src="{{ '/assets/js/theme.js' | relative_url }}"></script>
+  {% if page.layout == 'post' %}
+    <link rel="stylesheet" href="{{ '/assets/css/toc.css' | relative_url }}">
+    <script defer src="{{ '/assets/js/toc.js' | relative_url }}"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
+    <script defer src="{{ '/assets/js/article.js' | relative_url }}"></script>
+  {% endif %}
 </head>

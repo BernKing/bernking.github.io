@@ -8,11 +8,7 @@ description: "A detailed walkthrough of decrypting Chrome saved passwords in C++
 pinned: 2
 ---
 
-<style>
-.post-content a {
-  text-decoration: underline;
-}
-</style>
+
 
 # Introduction
 

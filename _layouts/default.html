@@ -3,19 +3,15 @@ layout: compress
 published: true
 ---
 <!DOCTYPE html>
-<html>
+<html lang="en">
   {% include head.html %}
-  <script>
-    // Apply theme immediately to prevent flash
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.classList.add(savedTheme + '-mode');
-  </script>
   <body>
-    <main class="wrapper">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="wrapper">
       {% include header.html %}
-      {{ content }}
+      <main id="main-content">{{ content }}</main>
       {% include footer.html %}
-    </main>
+    </div>
     {% include foot.html %}
 
   </body>

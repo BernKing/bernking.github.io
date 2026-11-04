@@ -2,45 +2,29 @@
 layout: compress
 ---
 <!DOCTYPE html>
-<html>
+<html lang="en">
   {% include head.html %}
-  <link rel="stylesheet" href="/assets/css/toc.css">
-  <style>
-    /* show zoom cursor */
-    .post-content img { cursor: zoom-in; }
-  </style>
-  <script>
-    // Apply theme immediately to prevent flash
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.classList.add(savedTheme + '-mode');
-    document.body.classList.add(savedTheme + '-mode');
-  </script>
   <body>
-    <main class="wrapper">
-      <div class="container">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="wrapper">
+      <div class="container reading-container">
         {% include header-copy.html %}
       </div>
-      <article class="post container" itemscope itemtype="http://schema.org/BlogPosting" style="margin-top: -2rem;">
-        <header class="post-header">
-          <p class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%b %-d, %Y" }}</time>{% if page.author %} &middot; <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span itemprop="name">{{ page.author }}</span></span>{% endif %}</p>
-          <h1 class="post-title" itemprop="name headline">{{ page.title }}</h1>
-        </header>
-        <div class="post-content" itemprop="articleBody">
-          {{ content }}
-          {% include post-share.html %}
-        </div>
-      </article>
+      <main id="main-content" class="reading-container container">
+        <article class="post" itemscope itemtype="https://schema.org/BlogPosting">
+          <header class="post-header">
+            <p class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%b %-d, %Y" }}</time>{% if page.author %} &middot; <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span itemprop="name">{{ page.author }}</span></span>{% endif %}</p>
+            <h1 class="post-title" itemprop="name headline">{{ page.title }}</h1>
+          </header>
+          <div class="post-content" itemprop="articleBody">
+            {{ content | replace: '<img ', '<img loading="lazy" decoding="async" ' }}
+            {% include post-share.html %}
+          </div>
+        </article>
+      </main>
       {% include comments.html %}
       {% include footer-new.html %}
-    </main>
+    </div>
     {% include foot.html %}
-    <script src="/assets/js/theme.js"></script>
-    <script src="/assets/js/toc.js"></script>
-
-    <!-- medium-zoom to enlarge images on click -->
-    <script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
-    <script>
-      mediumZoom('.post-content img', { margin: 24, background: 'rgba(0,0,0,0.8)' });
-    </script>
   </body>
 </html>

@@ -1,216 +1,122 @@
-// Floating Table‑of‑Contents — simplified version
-// ----------------------------------------------------
-//  • Uses IntersectionObserver instead of scroll maths
-//  • Generates stable, unique heading IDs
-//  • Always open (no toggle/collapse functionality)
-//  • Non-scrollable TOC content
-//  • Toggle button available on all devices
-//  • Dynamic positioning to avoid content overlap (left side)
-//  • Toggle button to show/hide TOC
-//  • Cleaner, smaller code‑path
+(() => {
+  const content = document.querySelector('.post-content');
+  if (!content) return;
+  const headings = [...content.querySelectorAll('h1, h2, h3, h4')]
+    .filter(heading => !heading.closest('blockquote'));
+  if (headings.length < 2) return;
 
-/*
-Required CSS additions (keep near your TOC styles)
--------------------------------------------------
-.floating-toc-header .arrow-icon.rotated {
-  transform: rotate(180deg);
-  transition: transform 0.2s ease;
-}
-*/
+  const desktop = window.matchMedia('(min-width: 1200px)');
+  const toc = document.createElement('details');
+  toc.className = 'article-toc';
+  toc.open = desktop.matches;
+  const summary = document.createElement('summary');
+  const label = document.createElement('span');
+  label.className = 'toc-label';
+  label.textContent = 'On this page';
+  const current = document.createElement('span');
+  current.className = 'toc-current';
+  summary.append(label, current);
+  const nav = document.createElement('nav');
+  nav.setAttribute('aria-label', 'Table of contents');
+  const list = document.createElement('ol');
+  const links = [];
+  const baseLevel = Math.min(...headings.map(heading => Number(heading.tagName[1])));
+  let activeIndex = -1;
 
-document.addEventListener('DOMContentLoaded', () => {
-  /* ------------------------------------------------------------------
-     1. Check for user preference on TOC visibility
-  ------------------------------------------------------------------ */
-  const tocHidden = localStorage.getItem('tocHidden') === 'true';
-  document.body.classList.toggle('toc-hidden', tocHidden);
-  document.body.classList.toggle('toc-visible', !tocHidden);
-
-  /* ------------------------------------------------------------------
-     2. Collect headings and ensure each one has a unique, slugified ID
-  ------------------------------------------------------------------ */
-  const headings = document.querySelectorAll(
-    '.post-content h1, .post-content h2, .post-content h3, .post-content h4'
-  );
-  if (!headings.length) return;
-
-  /* ------------------------------------------------------------------
-     3. Create and add toggle button
-  ------------------------------------------------------------------ */
-  const toggleButton = document.createElement('button');
-  toggleButton.className = 'toc-toggle-button';
-  toggleButton.innerHTML = tocHidden ? '≡' : '×'; // Menu icon or close icon
-  toggleButton.setAttribute('aria-label', tocHidden ? 'Show table of contents' : 'Hide table of contents');
-  document.body.appendChild(toggleButton);
-
-  toggleButton.addEventListener('click', () => {
-    const isCurrentlyHidden = document.body.classList.contains('toc-hidden');
-    document.body.classList.toggle('toc-hidden', !isCurrentlyHidden);
-    document.body.classList.toggle('toc-visible', isCurrentlyHidden);
-    toggleButton.innerHTML = isCurrentlyHidden ? '×' : '≡'; // Toggle icon
-    toggleButton.setAttribute('aria-label', isCurrentlyHidden ? 'Hide table of contents' : 'Show table of contents');
-    localStorage.setItem('tocHidden', !isCurrentlyHidden);
+  headings.forEach((heading, index) => {
+    if (!heading.id) {
+      const base = heading.textContent.trim().toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-') || 'section';
+      let id = base;
+      let suffix = 1;
+      while (document.getElementById(id)) id = `${base}-${suffix++}`;
+      heading.id = id;
+    }
+    const item = document.createElement('li');
+    item.style.setProperty('--toc-level', Number(heading.tagName[1]) - baseLevel);
+    const link = document.createElement('a');
+    link.href = `#${heading.id}`;
+    link.textContent = heading.textContent;
+    link.addEventListener('click', () => {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      if (!desktop.matches) toc.open = false;
+      setActive(index);
+    });
+    item.appendChild(link);
+    list.appendChild(item);
+    links.push(link);
   });
 
-  /* ------------------------------------------------------------------
-     4. Position TOC to avoid content overlap
-  ------------------------------------------------------------------ */
-  const adjustTocPosition = () => {
-    const tocContainer = document.querySelector('.floating-toc-container');
-    if (!tocContainer) return;
-    
-    const postContent = document.querySelector('.post-content');
-    if (!postContent) return;
-    
-    // For mobile, we don't need to adjust width based on content
-    if (window.innerWidth < 768) {
-      // Mobile - reset any desktop-specific styles
-      tocContainer.style.width = '';
-      tocContainer.style.left = '20px';
+  function revealActive() {
+    if (!toc.open || activeIndex < 0) return;
+    const link = links[activeIndex];
+    const itemRect = link.getBoundingClientRect();
+    const navRect = nav.getBoundingClientRect();
+    if (itemRect.top < navRect.top || itemRect.bottom > navRect.bottom) {
+      // Scroll just the index, never the article itself.
+      nav.scrollTop += itemRect.top - navRect.top - nav.clientHeight / 3;
+    }
+  }
+
+  function setActive(index) {
+    if (index === activeIndex) return;
+    if (activeIndex >= 0) links[activeIndex].removeAttribute('aria-current');
+    activeIndex = index;
+    links[index].setAttribute('aria-current', 'location');
+    current.textContent = headings[index].textContent;
+    current.title = current.textContent;
+    revealActive();
+  }
+
+  nav.appendChild(list);
+  toc.append(summary, nav);
+  content.before(toc);
+  content.closest('main').classList.add('has-article-toc');
+
+  // Find the preceding heading, including when scrolling up or crossing long
+  // sections with no heading visible. Binary search avoids scanning the page.
+  function updatePosition() {
+    if (content.getBoundingClientRect().bottom <= window.innerHeight) {
+      setActive(headings.length - 1);
       return;
     }
-    
-    // Desktop positioning logic
-    const postRect = postContent.getBoundingClientRect();
-    const contentLeftEdge = postRect.left;
-    
-    // Calculate available space on the left side
-    const availableSpace = Math.max(0, contentLeftEdge - 40); // 40px buffer
-    
-    if (availableSpace < 280) {
-      // Limited space - adjust size
-      tocContainer.style.width = `${Math.max(availableSpace, 200)}px`;
-      tocContainer.style.left = '20px';
-    } else {
-      // Plenty of space - use default sizing from CSS
-      tocContainer.style.width = '';
-      tocContainer.style.left = '20px';
+    const threshold = desktop.matches ? 40 : 100;
+    let low = 0;
+    let high = headings.length - 1;
+    let index = 0;
+    while (low <= high) {
+      const middle = Math.floor((low + high) / 2);
+      if (headings[middle].getBoundingClientRect().top <= threshold) {
+        index = middle;
+        low = middle + 1;
+      } else high = middle - 1;
     }
-  };
-  
-  // Add resize listener to adjust positioning
-  window.addEventListener('resize', adjustTocPosition);
-  
-  // Add zoom detection by periodically checking layout
-  let lastWidth = window.innerWidth;
-  setInterval(() => {
-    if (window.innerWidth === lastWidth) {
-      // Width unchanged but zoom might have changed
-      adjustTocPosition();
-    }
-    lastWidth = window.innerWidth;
-  }, 1000); // Check every second
-
-  headings.forEach((h) => {
-    if (!h.id) {
-      const base = h.textContent
-        .trim()
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, '')
-        .replace(/\s+/g, '-');
-      let id = base;
-      let n = 1;
-      while (document.getElementById(id)) id = `${base}-${n++}`;
-      h.id = id;
-    }
-  });
-
-  /* ------------------------------------------------------------------
-     5. Build the simplified, always-open TOC 
-  ------------------------------------------------------------------ */
-  const tocContainer = document.createElement('div');
-  tocContainer.className = 'floating-toc-container toc-expanded'; // Always expanded
-  tocContainer.innerHTML = `
-    <div class="floating-toc-header">
-      <span class="current-section">Table of Contents</span>
-    </div>
-    <div class="floating-toc-content"></div>`;
-
-  const tocContent = tocContainer.querySelector('.floating-toc-content');
-  // Make TOC content non-scrollable
-  tocContent.style.overflow = 'hidden';
-  // Remove any max-height that might cause scrolling
-  tocContent.style.maxHeight = 'none';
-  
-  const currentSectionEl = tocContainer.querySelector('.current-section');
-
-  /* ------------------------------------------------------------------
-     6. Create a link for every heading
-  ------------------------------------------------------------------ */
-  const tocItems = [];
-  headings.forEach((h, i) => {
-    const level = Number(h.tagName.substring(1));
-    const a = document.createElement('a');
-    a.href = `#${h.id}`;
-    a.className = `toc-item toc-level-${level}`;
-    a.textContent = h.textContent;
-    a.dataset.index = i;
-    tocContent.appendChild(a);
-    tocItems.push(a);
-  });
-
-  /* ------------------------------------------------------------------
-     7. High‑light helper
-  ------------------------------------------------------------------ */
-  function setActive(idx) {
-    tocItems.forEach((el) => el.classList.remove('active'));
-    if (idx >= 0 && idx < tocItems.length && tocItems[idx] && headings[idx]) {
-      tocItems[idx].classList.add('active');
-      currentSectionEl.textContent = headings[idx].textContent;
-    }
+    setActive(index);
   }
 
-  /* ------------------------------------------------------------------
-     8. Clicks inside the TOC instantly update the highlight
-  ------------------------------------------------------------------ */
-  tocContent.addEventListener('click', (e) => {
-    if (!e.target.classList.contains('toc-item')) return;
-    const idx = Number(e.target.dataset.index);
-    setActive(idx);
-  });
-
-  /* ------------------------------------------------------------------
-     9. Observe headings → update highlight as the user scrolls
-  ------------------------------------------------------------------ */
-  const observer = new IntersectionObserver(
-    (entries) => {
-      let topMost = null;
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          if (!topMost || entry.boundingClientRect.top < topMost.boundingClientRect.top) {
-            topMost = entry;
-          }
-        }
-      });
-      if (topMost) {
-        setActive(Number(topMost.target.dataset.index));
-      }
-    },
-    {
-      root: null,
-      rootMargin: '0px 0px -60% 0px',
-      threshold: 0,
-    }
-  );
-
-  headings.forEach((h, i) => {
-    h.dataset.index = i;
-    observer.observe(h);
-  });
-
-  /* ------------------------------------------------------------------
-     10. Insert the TOC and set the initial state
-  ------------------------------------------------------------------ */
-  const postElement = document.querySelector('.post');
-  if (postElement) {
-    postElement.prepend(tocContainer);
-    if (headings.length > 0) {
-        setActive(0);
-    }
-    
-    // Adjust position after inserting
-    setTimeout(adjustTocPosition, 100);
-  } else {
-    console.warn("'.post' element not found for TOC insertion.");
+  let scheduled = false;
+  function scheduleUpdate() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      updatePosition();
+    });
   }
-});
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate);
+  window.addEventListener('load', scheduleUpdate);
+  if ('ResizeObserver' in window) new ResizeObserver(scheduleUpdate).observe(content);
+  desktop.addEventListener('change', () => {
+    toc.open = desktop.matches;
+    scheduleUpdate();
+  });
+  toc.addEventListener('toggle', revealActive);
+  toc.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !desktop.matches && toc.open) {
+      toc.open = false;
+      summary.focus();
+    }
+  });
+  updatePosition();
+})();
