@@ -1,3 +1,5 @@
+/assets/cv/
+.jekyll-cache/
 _site/
 .sass-cache/
 .bundle/

@@ -1,3 +1,13 @@
-<div class="container">
-  {% include header-copy.html %}
-</div>
+<header class="site-header">
+  <a href="{{ '/' | relative_url }}" class="logo" aria-label="{{ site.title }} home">{{ site.title }}</a>
+  <nav class="navbar" aria-label="Main navigation">
+    <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+    {% include social-links.html %}
+    <a href="mailto:{{ site.email }}">Contact</a>
+  </nav>
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+</header>

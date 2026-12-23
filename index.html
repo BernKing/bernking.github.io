@@ -1,95 +1,47 @@
 ---
-layout: landing
+layout: default
 title: Home
 ---
+<section class="hero">
+  <h1>Cybersecurity student interested in developing and breaking software.</h1>
+  <div class="currently">
+    <h2>CURRENTLY</h2>
+    <p>Developing and experimenting with new malware development techniques and proof of concepts.</p>
+    <p>Studying cybersecurity and sys admin in Portugal.</p>
+  </div>
+</section>
 
-
-
-<main id="main-content" class="container">
-  <!-- Include the header-copy.html file -->
-  {% include header-copy.html %}
-
-  <!-- Hero Section -->
-  <section class="hero">
-    <h1>Cybersecurity student interested in developing and breaking software.</h1>
-    
-    <div class="currently">
-      <h2>CURRENTLY</h2>
-      <!--  <p>Developing <a href="https://www.scout-vision.com" class="underline">Scout Vision</a>, a platform for soccer scouting.</p> -->
-      <p>Developing and experimenting with new malware development techniques and proof of concepts.</p>
-      <p>Studying cybersecurity and sys admin in Portugal.</p>
-    </div>
-  </section>
-
-  <!-- Projects Section -->
-  <section class="projects">
-    <div class="projects-row">
-      {% assign pinned_posts = site.posts | where_exp: "post", "post.pinned" | sort: "pinned" %}
-      {% assign regular_posts = site.posts | where_exp: "post", "post.pinned == nil" %}
-
-      {% for post in pinned_posts %}
-        <a href="{{ post.url | prepend: site.baseurl }}" class="project-card">
-          <div class="card-image-container">
-            <!-- Pinned indicator -->
-            <div class="pinned-indicator">
-              <span class="pin-icon">Pinned</span>
-            </div>
-            {% if post.banner_img %}
-              <img src="{{ post.banner_img | replace: '.png', '-card.webp' | relative_url }}" alt="{{ post.title }}" class="card-image" width="1100" height="619" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
-            {% else %}
-              <img src="/assets/images/base_image-card.webp" alt="{{ post.title }}" class="card-image" width="1100" height="619" loading="lazy" decoding="async">
-            {% endif %}
+<section class="projects-row" aria-label="Projects">
+  {% assign pinned = site.posts | where_exp: "post", "post.pinned" | sort: "pinned" %}
+  {% assign regular = site.posts | where_exp: "post", "post.pinned == nil" %}
+  {% assign projects = pinned | concat: regular %}
+  {% for post in projects %}
+    {% assign banner = post.banner_img | default: '/assets/images/base_image.png' | replace: '.png', '-card.webp' %}
+    <a href="{{ post.url | relative_url }}" class="project-card">
+      <div class="card-image-container">
+        {% if post.pinned %}<span class="pin-icon">Pinned</span>{% endif %}
+        <img src="{{ banner | relative_url }}" alt="" class="card-image" width="1100" height="619" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+      </div>
+      <div class="card-content">
+        <div class="card-header">
+          <h2 class="card-title">{{ post.title | escape }}</h2>
+          <time class="card-year" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+        </div>
+        <p class="card-description">
+          {% if post.description %}
+            {{ post.description | escape }}
+          {% else %}
+            {{ post.excerpt | strip_html | truncatewords: 15 | escape }}
+          {% endif %}
+        </p>
+        {% if post.categories.size > 0 %}
+          <div class="card-categories">
+            {% for category in post.categories %}
+              <span class="category-badge">{{ category | escape }}</span>
+            {% endfor %}
           </div>
-          <div class="card-content">
-            <div class="card-header">
-              <h3 class="card-title">{{ post.title }}</h3>
-              <span class="card-year">{{ post.date | date: "%b %-d, %Y" }}</span>
-            </div>
-            {% if post.description %}
-              <p class="card-description">{{ post.description }}</p>
-            {% else %}
-              <p class="card-description">{{ post.content | strip_html | truncatewords: 15 }}</p>
-            {% endif %}
-            {% if post.categories.size > 0 %}
-              <div class="card-categories">
-                {% for category in post.categories %}
-                  <span class="category-badge">{{ category }}</span>
-                {% endfor %}
-              </div>
-            {% endif %}
-          </div>
-        </a>
-      {% endfor %}
-
-      {% for post in regular_posts %}
-        <a href="{{ post.url | prepend: site.baseurl }}" class="project-card">
-          <div class="card-image-container">
-            {% if post.banner_img %}
-              <img src="{{ post.banner_img | replace: '.png', '-card.webp' | relative_url }}" alt="{{ post.title }}" class="card-image" width="1100" height="619" loading="lazy" decoding="async">
-            {% else %}
-              <img src="/assets/images/base_image-card.webp" alt="{{ post.title }}" class="card-image" width="1100" height="619" loading="lazy" decoding="async">
-            {% endif %}
-          </div>
-          <div class="card-content">
-            <div class="card-header">
-              <h3 class="card-title">{{ post.title }}</h3>
-              <span class="card-year">{{ post.date | date: "%b %-d, %Y" }}</span>
-            </div>
-            {% if post.description %}
-              <p class="card-description">{{ post.description }}</p>
-            {% else %}
-              <p class="card-description">{{ post.content | strip_html | truncatewords: 15 }}</p>
-            {% endif %}
-            {% if post.categories.size > 0 %}
-              <div class="card-categories">
-                {% for category in post.categories %}
-                  <span class="category-badge">{{ category }}</span>
-                {% endfor %}
-              </div>
-            {% endif %}
-          </div>
-        </a>
-      {% endfor %}
-    </div>
-  </section>
-</main>
+        {% endif %}
+      </div>
+    </a>
+  {% endfor %}
+</section>

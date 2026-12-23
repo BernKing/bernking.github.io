@@ -1,5 +1,8 @@
 <footer class="site-footer">
   <div class="container">
-    <small class="block">&copy; {{ site.time | date: '%Y' }} {{ site.author.name }} &middot; &lt;/&gt; Powered by <a href="https://jekyllrb.com/">Jekyll</a> and <a href="https://github.com/heiswayi/thinkspace">Thinkspace theme</a></small>
+    <small>&copy; {{ site.time | date: '%Y' }} {{ site.title }}</small>
+    <nav aria-label="Social links">
+      {% include social-links.html %}
+    </nav>
   </div>
 </footer>

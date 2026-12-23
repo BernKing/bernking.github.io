@@ -1,124 +1,59 @@
 <head>
   <meta charset="utf-8">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  {% assign page_title = '' %}
-  {% if page.title == "Home" %}
-      {% capture page_title %}
-        {{ site.title_left }}{{ site.title_right }} | {{ site.description }}
-        {%if paginator and paginator.page != 1 %} - {{ paginator.page }}{% endif %}
-      {% endcapture %}
+  {% if page.url == '/' %}
+    {% assign title = site.title | append: ' | ' | append: site.description | escape %}
   {% else %}
-      {% capture page_title %}
-          {%if page.slug == 'category' %}Category: {% endif %}
-          {%if page.slug == 'tag' %}Tag: {% endif %} {{ page.title }} | {{ site.title_left }}{{ site.title_right }}
-      {% endcapture %}
+    {% assign title = page.title | append: ' | ' | append: site.title | escape %}
   {% endif %}
-  {% capture page_title %}
-      {{ page_title | strip | rstrip | lstrip | escape | strip_newlines }}
-  {% endcapture %}
+  {% assign description = page.description | default: site.description | strip_html | strip | normalize_whitespace | truncate: 160 | escape %}
+  {% assign canonical = page.url | absolute_url %}
+  {% assign image = page.banner_img | default: page.cover | default: '/assets/images/base_image-card.webp' | absolute_url %}
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="canonical" href="{{ canonical }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ '/feed.xml' | absolute_url }}">
 
-  <title>{{ page_title }}</title>
-
-  {% assign page_description = '' %}
-  {% capture page_description %}
-      {% if page.description %}
-          {{ page.description | strip_html | strip | rstrip | strip_newlines | truncate: 160 }}
-      {% else %}
-          {{ site.description }}
-      {% endif %}
-      {%if paginator and paginator.page != 1 %} - {{ paginator.page }} {% endif %}
-      {%if page.slug == 'category' %} Category: {{ page.title }}{% endif %}
-      {%if page.slug == 'tag' %} Tag: {{ page.title }}{% endif %}
-  {% endcapture %}
-
-  {% capture page_description %}
-      {{ page_description | strip | rstrip | lstrip | escape | strip_newlines }}
-  {% endcapture %}
-
-  <meta name="description" content="{{ page_description }}">
-  <meta name="keywords" content="{% if page.keywords %}{{ page.keywords }}{% else %}{{ site.keywords }}{% endif %}">
-
-  <meta name="HandheldFriendly" content="True">
-  <meta name="MobileOptimized" content="320">
-
-  {% assign page_image = '' %}
-  {% capture page_image %}
-      {% if page.banner_img or page.cover %}
-          {{ page.banner_img | default: page.cover | absolute_url }}
-      {% else %}
-          {{ site.cover | prepend: site.baseurl | prepend: site.url }}
-      {% endif %}
-  {% endcapture %}
-  {% capture page_image %}{{ page_image | strip | rstrip | lstrip | escape | strip_newlines }}{% endcapture %}
-
-  <!-- Social: Facebook / Open Graph -->
-{% if page.id %}
-  <meta property="og:type" content="article">
-  <meta property="article:author" content="{{ site.author.name }}">
-  <meta property="article:section" content="{{ page.categories | join: ', ' }}">
-  <meta property="article:tag" content="{{ page.keywords }}">
-  <meta property="article:published_time" content="{{ page.date }}">
-{% else%}
-  <meta property="og:type" content="website">
-{% endif %}
-  <meta property="og:url" content="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
-  <meta property="og:title" content="{{ page_title }}">
-  <meta property="og:image" content="{{ page_image }}">
-  <meta property="og:description" content="{{ page_description }}">
-  <meta property="og:site_name" content="{{ site.author.name }}">
+  {% if page.layout == 'post' %}
+    <meta property="og:type" content="article">
+    <meta property="article:author" content="{{ site.title }}">
+    <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+    {% for category in page.categories %}
+      <meta property="article:tag" content="{{ category | escape }}">
+    {% endfor %}
+  {% else %}
+    <meta property="og:type" content="website">
+  {% endif %}
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:image" content="{{ image }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:site_name" content="{{ site.title }}">
   <meta property="og:locale" content="en_US">
-
-  <!-- Social: Twitter -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="{{ site.twitter_username }}">
-  <meta name="twitter:title" content="{{ page_title }}">
-  <meta name="twitter:description" content="{{ page_description }}">
-  <meta name="twitter:image:src" content="{{ page_image }}">
+  <meta name="twitter:site" content="@{{ site.twitter_username }}">
 
-  <!-- Social: Google+ / Schema.org  -->
-  <meta itemprop="name" content="{{ page_title }}">
-  <meta itemprop="description" content="{{ page_description }}">
-  <meta itemprop="image" content="{{ page_image }}">
-
-  <!-- Canonical link tag -->
-  <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
-  <link rel="alternate" type="application/rss+xml" title="{{ site.title_left }}{{ site.title_right }}" href="{{ "/feed.xml" | prepend: site.baseurl | prepend: site.url }}">
-
-  <!-- rel prev and next -->
-  {% if paginator.previous_page %}
-    <link rel="prev" href="{{ paginator.previous_page_path | prepend: site.baseurl | prepend: site.url }}">
-  {% endif %}
-  {% if paginator.next_page %}
-    <link rel="next" href="{{ paginator.next_page_path | prepend: site.baseurl | prepend: site.url }}">
-  {% endif %}
-
-  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/theme.css' | relative_url }}">
-
-  <!-- Favicon setup -->
-  <link rel="icon" type="image/png" href="/assets/icons/favicon.ico/favicon-96x96.png" sizes="96x96">
-  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.ico/favicon.svg">
-  <link rel="shortcut icon" href="/assets/icons/favicon.ico/favicon.ico">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/favicon.ico/apple-touch-icon.png">
-  <link rel="manifest" href="/assets/icons/favicon.ico/site.webmanifest">
+  <link rel="icon" type="image/x-icon" href="{{ '/assets/icons/favicon.ico/favicon.ico' | relative_url }}">
+  <link rel="icon" type="image/png" sizes="96x96" href="{{ '/assets/icons/favicon.ico/favicon-96x96.png' | relative_url }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/icons/favicon.ico/apple-touch-icon.png' | relative_url }}">
+  <link rel="manifest" href="{{ '/assets/icons/favicon.ico/site.webmanifest' | relative_url }}">
 
   <script>
-    /* Set the theme before paint, including when browser storage is unavailable. */
-    (function () {
-      var theme = 'dark';
-      try { if (localStorage.getItem('theme') === 'light') theme = 'light'; } catch (e) {}
-      document.documentElement.classList.add(theme + '-mode');
-      document.documentElement.style.colorScheme = theme;
-    })();
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light-mode');
+    } catch (e) {}
   </script>
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
   <script defer src="{{ '/assets/js/theme.js' | relative_url }}"></script>
   {% if page.layout == 'post' %}
-    <link rel="stylesheet" href="{{ '/assets/css/toc.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/article.css' | relative_url }}">
     <script defer src="{{ '/assets/js/toc.js' | relative_url }}"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
-    <script defer src="{{ '/assets/js/article.js' | relative_url }}"></script>
+    {% if content contains '<img ' %}
+      <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
+    {% endif %}
+    {% if content contains '<img ' or content contains '<pre' %}
+      <script defer src="{{ '/assets/js/article.js' | relative_url }}"></script>
+    {% endif %}
   {% endif %}
 </head>
