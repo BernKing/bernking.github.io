@@ -1,4 +1,12 @@
+# Keep private documents out of Git
 /assets/cv/
+*[ _-][Cc][Vv].[Pp][Dd][Ff]
+[Cc][Vv].[Pp][Dd][Ff]
+[Cc][Vv][ _-]*.[Pp][Dd][Ff]
+*[Rr][Ee][Ss][Uu][Mm][Ee]*.[Pp][Dd][Ff]
+*[Rr]ésumé*.[Pp][Dd][Ff]
+*RÉSUMÉ*.[Pp][Dd][Ff]
+
 .jekyll-cache/
 _site/
 .sass-cache/

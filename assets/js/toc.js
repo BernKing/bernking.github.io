@@ -73,6 +73,14 @@
   content.before(toc);
   content.closest('main').classList.add('has-article-toc');
 
+  // Where a heading lands after a jump, read from the CSS so the two stay in
+  // sync at every breakpoint and font size. The extra 4px absorbs rounding.
+  function landingOffset() {
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const margin = parseFloat(getComputedStyle(headings[0]).scrollMarginTop) || 0;
+    return padding + margin + 4;
+  }
+
   // Find the preceding heading, including when scrolling up or crossing long
   // sections with no heading visible. Binary search avoids scanning the page.
   function updatePosition() {
@@ -80,7 +88,7 @@
       setActive(headings.length - 1);
       return;
     }
-    const threshold = desktop.matches ? 40 : 100;
+    const threshold = landingOffset();
     let low = 0;
     let high = headings.length - 1;
     let index = 0;

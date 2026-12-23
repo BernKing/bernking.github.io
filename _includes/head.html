@@ -50,7 +50,7 @@
     <link rel="stylesheet" href="{{ '/assets/css/article.css' | relative_url }}">
     <script defer src="{{ '/assets/js/toc.js' | relative_url }}"></script>
     {% if content contains '<img ' %}
-      <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
+      <script defer src="{{ '/assets/js/medium-zoom.min.js' | relative_url }}"></script>
     {% endif %}
     {% if content contains '<img ' or content contains '<pre' %}
       <script defer src="{{ '/assets/js/article.js' | relative_url }}"></script>

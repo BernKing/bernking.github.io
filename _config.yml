@@ -20,4 +20,3 @@ exclude:
   - script
   - vendor
   - node_modules
-  - thinkspace.gemspec

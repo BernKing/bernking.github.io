@@ -1,7 +1,6 @@
 source "https://rubygems.org"
-gemspec
 
-gem "jekyll-sitemap", group: :jekyll_plugins
+# Same gem set GitHub Pages builds with, so local output matches production.
+gem "github-pages", group: :jekyll_plugins
 gem "html-proofer"
-gem "tzinfo"
-gem "tzinfo-data"
+gem "webrick"
